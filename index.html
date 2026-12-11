@@ -1,0 +1,690 @@
+ <!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conocimiento — Repositorio Universal por Dominios y Carreras</title>
+  <style>
+    :root {
+      --bg-dark: #090c18;
+      --bg-card: #12182b;
+      --bg-panel: #19223d;
+      --gold: #ffd700;
+      --gold-soft: #ffe875;
+      --purple: #5b3df5;
+      --text: #f4f6ff;
+      --muted: #a6b0d1;
+      --accent: #00e5b8;
+      --border: rgba(255, 215, 0, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #17143d 0%, var(--bg-dark) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, rgba(91, 61, 245, 0.28), rgba(18, 24, 43, 0.95));
+      border: 2px solid var(--gold);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--gold);
+      color: #140b38;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 10px 0 6px;
+      font-size: 1.8rem;
+      color: var(--gold-soft);
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      font-size: 12px;
+    }
+
+    .stat-pill {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 12px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .controls {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--gold);
+      background: var(--bg-dark);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.2);
+    }
+
+    .domains-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .domain-btn {
+      background: var(--bg-panel);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .domain-btn:hover {
+      border-color: var(--gold);
+    }
+
+    .domain-btn.active {
+      background: var(--gold);
+      color: #140b38;
+      border-color: var(--gold);
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .domain-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .domain-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .domain-title {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--gold-soft);
+    }
+
+    .domain-count {
+      font-size: 11px;
+      background: var(--bg-panel);
+      color: var(--muted);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .careers-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .career-card {
+      background: var(--bg-panel);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .career-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+    }
+
+    .career-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0, 229, 184, 0.25);
+    }
+
+    .career-name {
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin: 0 0 4px;
+      color: #fff;
+    }
+
+    .career-brief {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .side-panel {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      position: sticky;
+      top: 18px;
+    }
+
+    .detail-box h2 {
+      margin: 4px 0 8px;
+      font-size: 1.25rem;
+      color: var(--gold);
+    }
+
+    .detail-domain {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .detail-block {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .detail-block h4 {
+      margin: 0 0 6px;
+      font-size: 0.82rem;
+      color: var(--gold-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .detail-block p, .detail-block ul {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .detail-block ul {
+      padding-left: 18px;
+      color: var(--muted);
+    }
+
+    .add-form {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .add-form h3 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      color: var(--gold-soft);
+    }
+
+    .form-field {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: var(--bg-dark);
+      color: var(--text);
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 12px;
+      background: var(--gold);
+      color: #140b38;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    .btn-primary:hover {
+      background: var(--gold-soft);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 30px;
+      color: var(--muted);
+      background: var(--bg-card);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">Repositorio Abierto • Niveles Superiores</span>
+      <h1>Conocimiento</h1>
+      <p class="subtitle">
+        Arquitectura universal organizada por <strong>Dominio</strong> y <strong>Carreras</strong> para explorar fundamentos, ramas, herramientas y expansión continua del saber.
+      </p>
+      <div class="stats" id="stats"></div>
+    </header>
+
+    <section class="controls">
+      <input
+        id="buscador"
+        class="search-input"
+        type="text"
+        placeholder="Buscar dominio, carrera, fundamento o especialidad (ej. Física, Electrotecnia, Derecho, Música)..."
+        oninput="renderizar()"
+      >
+      <div class="domains-bar" id="filtroDominios"></div>
+    </section>
+
+    <div class="grid-layout">
+      <main id="catalogo"></main>
+
+      <aside class="side-panel">
+        <div class="detail-box" id="detalleCarrera"></div>
+
+        <form class="add-form" onsubmit="agregarCarrera(event)">
+          <h3>+ Agregar carrera al repositorio</h3>
+          <select id="nuevoDominio" class="form-field" required></select>
+          <input id="nuevaCarrera" class="form-field" type="text" placeholder="Nombre de la carrera (ej. Geología)" required>
+          <input id="nuevoResumen" class="form-field" type="text" placeholder="Resumen breve (qué estudia y resuelve)" required>
+          <input id="nuevosFundamentos" class="form-field" type="text" placeholder="Fundamentos separados por coma (ej. Estratigrafía, Tectónica)" required>
+          <input id="nuevasRamas" class="form-field" type="text" placeholder="Ramas separadas por coma (ej. Hidrogeología, Vulcanología)" required>
+          <button type="submit" class="btn-primary">Guardar en Conocimiento</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // Estructura jerárquica: Dominio -> Carreras (niveles superiores)
+    const repositorioConocimiento = [
+      {
+        id: "ciencias-exactas-naturales",
+        dominio: "Ciencias Exactas y Naturales",
+        descripcion: "Comprensión cuantitativa, leyes fundamentales y procesos del universo físico y biológico.",
+        carreras: [
+          {
+            nombre: "Matemáticas",
+            resumen: "Estudio de estructuras abstractas, patrones, cantidades, lógica y demostración formal.",
+            fundamentos: ["Álgebra", "Cálculo y Análisis", "Geometría y Topología", "Probabilidad y Estadística"],
+            ramas: ["Matemática Pura", "Matemática Aplicada", "Ciencia de Datos y Modelado", "Criptografía"]
+          },
+          {
+            nombre: "Física",
+            resumen: "Investigación de la materia, energía, espacio, tiempo y las interacciones fundamentales.",
+            fundamentos: ["Mecánica Clásica", "Electromagnetismo", "Termodinámica", "Mecánica Cuántica"],
+            ramas: ["Astrofísica", "Física de Materiales", "Óptica y Fotónica", "Física Médica"]
+          },
+          {
+            nombre: "Química",
+            resumen: "Composición, estructura, propiedades y transformaciones de la materia a nivel atómico y molecular.",
+            fundamentos: ["Estructura Atómica y Enlaces", "Termoquímica", "Cinética y Equilibrio", "Nomenclatura y Estequiometría"],
+            ramas: ["Química Orgánica", "Química Inorgánica", "Bioquímica", "Química Analítica"]
+          },
+          {
+            nombre: "Biología",
+            resumen: "Estudio de los seres vivos, su origen, evolución, genética, fisiología e interacción ecológica.",
+            fundamentos: ["Biología Celular", "Genética y Evolución", "Fisiología", "Ecología"],
+            ramas: ["Microbiología", "Botánica", "Zoología", "Biología Molecular"]
+          }
+        ]
+      },
+      {
+        id: "ingenieria-tecnologia",
+        dominio: "Ingeniería y Tecnología",
+        descripcion: "Diseño, construcción, optimización y mantenimiento de sistemas, infraestructuras y soluciones técnicas.",
+        carreras: [
+          {
+            nombre: "Electrotecnia e Ingeniería Eléctrica",
+            resumen: "Generación, transmisión, control y aplicación de energía eléctrica y circuitos.",
+            fundamentos: ["Circuitos AC y DC", "Electromagnetismo Aplicado", "Planos y Simbología Eléctrica", "Máquinas Eléctricas"],
+            ramas: ["Sistemas de Potencia", "Automatización y Control", "Energías Renovables", "Electrónica"]
+          },
+          {
+            nombre: "Ingeniería de Sistemas / Informática",
+            resumen: "Desarrollo de software, arquitecturas computacionales, redes, algoritmos y gestión de información.",
+            fundamentos: ["Algoritmos y Estructuras de Datos", "Arquitectura de Computadores", "Bases de Datos", "Redes y Seguridad"],
+            ramas: ["Ingeniería de Software", "Inteligencia Artificial", "Ciberseguridad", "Sistemas Distribuidos"]
+          },
+          {
+            nombre: "Ingeniería Civil",
+            resumen: "Planificación y construcción de obras de infraestructura para el desarrollo humano y territorial.",
+            fundamentos: ["Estática y Resistencia de Materiales", "Mecánica de Suelos", "Hidráulica", "Topografía"],
+            ramas: ["Estructuras", "Vías y Transporte", "Recursos Hídricos", "Geotecnia"]
+          },
+          {
+            nombre: "Ingeniería Mecánica",
+            resumen: "Diseño mecánico, transferencia de calor, dinámica de fluidos y manufactura de sistemas físicos.",
+            fundamentos: ["Dinámica y Cinemática", "Termodinámica Aplicada", "Mecánica de Fluidos", "Diseño de Máquinas"],
+            ramas: ["Robótica y Mecatrónica", "Manufactura Avanzada", "Automotriz y Aeroespacial", "HVAC y Energía"]
+          }
+        ]
+      },
+      {
+        id: "ciencias-salud",
+        dominio: "Ciencias de la Salud",
+        descripcion: "Prevención, diagnóstico, tratamiento, rehabilitación y promoción del bienestar físico y mental.",
+        carreras: [
+          {
+            nombre: "Medicina",
+            resumen: "Atención integral de la salud humana, diagnóstico clínico y terapéutica médica o quirúrgica.",
+            fundamentos: ["Anatomía y Fisiología", "Patología", "Farmacología", "Semiología y Diagnóstico"],
+            ramas: ["Medicina Interna", "Cirugía", "Pediatría", "Salud Pública y Epidemiología"]
+          },
+          {
+            nombre: "Enfermería",
+            resumen: "Cuidado humano continuo, prevención de riesgos, educación en salud y acompañamiento clínico.",
+            fundamentos: ["Fundamentos del Cuidado", "Farmacología Clínica", "Bioética", "Atención Comunitaria"],
+            ramas: ["Cuidados Críticos", "Salud Materno-Infantil", "Oncología", "Gestión del Cuidado"]
+          },
+          {
+            nombre: "Psicología",
+            resumen: "Estudio científico de los procesos mentales, emociones, conducta y desarrollo humano.",
+            fundamentos: ["Procesos Cognitivos", "Psicología del Desarrollo", "Neurociencia Conductual", "Evaluación Psicológica"],
+            ramas: ["Psicología Clínica", "Psicología Educativa", "Psicología Organizacional", "Psicología Social"]
+          },
+          {
+            nombre: "Nutrición y Dietética",
+            resumen: "Relación entre alimentación, metabolismo, composición corporal y salud poblacional.",
+            fundamentos: ["Bioquímica Nutricional", "Fisiología Digestiva", "Bromatología", "Evaluación Nutricional"],
+            ramas: ["Nutrición Clínica", "Nutrición Deportiva", "Salud Comunitaria", "Seguridad Alimentaria"]
+          }
+        ]
+      },
+      {
+        id: "humanidades-ciencias-sociales",
+        dominio: "Humanidades y Ciencias Sociales",
+        descripcion: "Análisis de las sociedades, culturas, instituciones, historia, pensamiento y organización humana.",
+        carreras: [
+          {
+            nombre: "Historia",
+            resumen: "Interpretación crítica de los procesos, eventos y transformaciones de las sociedades en el tiempo.",
+            fundamentos: ["Historiografía y Fuentes", "Cronología y Periodización", "Historia Social y Económica", "Historia de las Ideas"],
+            ramas: ["Historia Universal", "Historia Regional / Nacional", "Historia Cultural", "Patrimonio y Archivo"]
+          },
+          {
+            nombre: "Filosofía",
+            resumen: "Examen racional y crítico sobre el conocimiento, el ser, la ética, la mente y la justicia.",
+            fundamentos: ["Lógica y Argumentación", "Ética y Filosofía Política", "Epistemología", "Metafísica"],
+            ramas: ["Historia de la Filosofía", "Filosofía de la Ciencia", "Estética", "Filosofía del Lenguaje"]
+          },
+          {
+            nombre: "Economía",
+            resumen: "Asignación de recursos escasos, producción, intercambio, mercados y políticas de bienestar.",
+            fundamentos: ["Microeconomía", "Macroeconomía", "Econometría y Estadística", "Historia Económica"],
+            ramas: ["Economía del Desarrollo", "Finanzas y Banca", "Economía Ambiental", "Política Pública"]
+          },
+          {
+            nombre: "Derecho",
+            resumen: "Sistema de normas, instituciones y principios que regulan la convivencia y garantizan derechos.",
+            fundamentos: ["Teoría del Derecho", "Derecho Constitucional", "Derecho Civil y Penal", "Argumentación Jurídica"],
+            ramas: ["Derecho Internacional", "Derecho Laboral", "Derecho Ambiental", "Derechos Humanos"]
+          }
+        ]
+      },
+      {
+        id: "artes-diseno-comunicacion",
+        dominio: "Artes, Diseño y Comunicación",
+        descripcion: "Expresión estética, creación simbólica, configuración de objetos y narrativas humanas.",
+        carreras: [
+          {
+            nombre: "Música",
+            resumen: "Creación, interpretación, análisis y teoría del sonido organizado en el tiempo y el espacio.",
+            fundamentos: ["Teoría y Armonía", "Ritmo y Lectura Musical", "Audición y Entrenamiento", "Técnica Instrumental o Vocal"],
+            ramas: ["Composición y Arreglos", "Interpretación", "Musicología y Etnomusicología", "Producción Musical"]
+          },
+          {
+            nombre: "Diseño Gráfico / Visual",
+            resumen: "Comunicación visual estructurada mediante tipografía, color, composición e identidad.",
+            fundamentos: ["Teoría del Color", "Tipografía", "Composición y Jerarquía Visual", "Identidad de Marca"],
+            ramas: ["Diseño Editorial", "UI/UX y Diseño Digital", "Ilustración", "Motion Graphics"]
+          },
+          {
+            nombre: "Literatura y Estudios Literarios",
+            resumen: "Creación, análisis e interpretación de textos narrativos, poéticos, dramáticos y ensayísticos.",
+            fundamentos: ["Teoría Literaria", "Retórica y Estilística", "Narratología", "Historia de la Literatura"],
+            ramas: ["Creación Literaria", "Literatura Comparada", "Edición y Crítica", "Estudios Culturales"]
+          },
+          {
+            nombre: "Comunicación Social / Periodismo",
+            resumen: "Investigación, narración y difusión de información y relatos en medios y plataformas.",
+            fundamentos: ["Ética de la Comunicación", "Redacción y Narrativa", "Investigación Documental", "Medios y Audiencias"],
+            ramas: ["Periodismo Investigativo", "Comunicación Estratégica", "Producción Audiovisual", "Comunicación Digital"]
+          }
+        ]
+      }
+    ];
+
+    let dominioActivo = "TODOS";
+    let carreraSeleccionada = null;
+
+    function inicializarSelectDominios() {
+      const select = document.getElementById("nuevoDominio");
+      select.innerHTML = repositorioConocimiento
+        .map(d => `<option value="${d.id}">${d.dominio}</option>`)
+        .join("");
+    }
+
+    function renderizarFiltros() {
+      const bar = document.getElementById("filtroDominios");
+      const botones = [
+        `<button class="domain-btn ${dominioActivo === "TODOS" ? "active" : ""}" onclick="seleccionarDominio('TODOS')">Todos los Dominios</button>`,
+        ...repositorioConocimiento.map(d =>
+          `<button class="domain-btn ${dominioActivo === d.id ? "active" : ""}" onclick="seleccionarDominio('${d.id}')">${d.dominio}</button>`
+        )
+      ];
+      bar.innerHTML = botones.join("");
+    }
+
+    function seleccionarDominio(id) {
+      dominioActivo = id;
+      renderizar();
+    }
+
+    function obtenerDatosFiltrados() {
+      const q = document.getElementById("buscador").value.trim().toLowerCase();
+
+      return repositorioConocimiento
+        .filter(d => dominioActivo === "TODOS" || d.id === dominioActivo)
+        .map(d => {
+          const carrerasFiltradas = d.carreras.filter(c => {
+            if (!q) return true;
+            const texto = [
+              d.dominio,
+              c.nombre,
+              c.resumen,
+              ...(c.fundamentos || []),
+              ...(c.ramas || [])
+            ].join(" ").toLowerCase();
+            return texto.includes(q);
+          });
+          return { ...d, carreras: carrerasFiltradas };
+        })
+        .filter(d => d.carreras.length > 0 || (!q && dominioActivo === d.id));
+    }
+
+    function renderizarEstadisticas(filtrados) {
+      const totalDominios = repositorioConocimiento.length;
+      const totalCarreras = repositorioConocimiento.reduce((acc, d) => acc + d.carreras.length, 0);
+      const visibles = filtrados.reduce((acc, d) => acc + d.carreras.length, 0);
+
+      document.getElementById("stats").innerHTML = `
+        <span class="stat-pill">Dominios: ${totalDominios}</span>
+        <span class="stat-pill">Carreras registradas: ${totalCarreras}</span>
+        <span class="stat-pill">Mostrando: ${visibles}</span>
+      `;
+    }
+
+    function renderizarCatalogo(filtrados) {
+      const main = document.getElementById("catalogo");
+
+      if (filtrados.length === 0) {
+        main.innerHTML = `<div class="empty">No se encontraron carreras que coincidan con la búsqueda.</div>`;
+        return;
+      }
+
+      if (!carreraSeleccionada && filtrados[0].carreras[0]) {
+        carreraSeleccionada = {
+          dominio: filtrados[0].dominio,
+          carrera: filtrados[0].carreras[0]
+        };
+      }
+
+      main.innerHTML = filtrados.map(d => `
+        <section class="domain-section">
+          <div class="domain-header">
+            <h2 class="domain-title">${d.dominio}</h2>
+            <span class="domain-count">${d.carreras.length} ${d.carreras.length === 1 ? "carrera" : "carreras"}</span>
+          </div>
+          <div class="careers-list">
+            ${d.carreras.map(c => {
+              const activa = carreraSeleccionada && carreraSeleccionada.carrera.nombre === c.nombre;
+              return `
+                <article class="career-card ${activa ? "selected" : ""}" onclick='verCarrera(${JSON.stringify(d.dominio)}, ${JSON.stringify(c.nombre)})'>
+                  <h3 class="career-name">${c.nombre}</h3>
+                  <p class="career-brief">${c.resumen}</p>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      `).join("");
+    }
+
+    function verCarrera(nombreDominio, nombreCarrera) {
+      const dom = repositorioConocimiento.find(d => d.dominio === nombreDominio);
+      if (!dom) return;
+      const car = dom.carreras.find(c => c.nombre === nombreCarrera);
+      if (!car) return;
+      carreraSeleccionada = { dominio: dom.dominio, carrera: car };
+      renderizar();
+    }
+
+    function renderizarDetalle() {
+      const box = document.getElementById("detalleCarrera");
+      if (!carreraSeleccionada) {
+        box.innerHTML = `<p style="color:var(--muted)">Selecciona una carrera para ver su estructura.</p>`;
+        return;
+      }
+
+      const { dominio, carrera } = carreraSeleccionada;
+      box.innerHTML = `
+        <div class="detail-domain">Dominio / Nivel Superior: ${dominio}</div>
+        <h2>${carrera.nombre}</h2>
+        <p style="margin:0;color:var(--muted);font-size:0.9rem;line-height:1.45">${carrera.resumen}</p>
+
+        <div class="detail-block">
+          <h4>Fundamentos clave</h4>
+          <ul>${carrera.fundamentos.map(item => `<li>${item}</li>`).join("")}</ul>
+        </div>
+
+        <div class="detail-block">
+          <h4>Ramas y líneas de estudio</h4>
+          <ul>${carrera.ramas.map(item => `<li>${item}</li>`).join("")}</ul>
+        </div>
+      `;
+    }
+
+    function agregarCarrera(e) {
+      e.preventDefault();
+      const domId = document.getElementById("nuevoDominio").value;
+      const nombre = document.getElementById("nuevaCarrera").value.trim();
+      const resumen = document.getElementById("nuevoResumen").value.trim();
+      const fundamentos = document.getElementById("nuevosFundamentos").value
+        .split(",").map(s => s.trim()).filter(Boolean);
+      const ramas = document.getElementById("nuevasRamas").value
+        .split(",").map(s => s.trim()).filter(Boolean);
+
+      const dom = repositorioConocimiento.find(d => d.id === domId);
+      if (!dom || !nombre) return;
+
+      const nueva = {
+        nombre,
+        resumen,
+        fundamentos: fundamentos.length ? fundamentos : ["Fundamentos generales"],
+        ramas: ramas.length ? ramas : ["Especialización abierta"]
+      };
+
+      dom.carreras.push(nueva);
+      carreraSeleccionada = { dominio: dom.dominio, carrera: nueva };
+      e.target.reset();
+      document.getElementById("nuevoDominio").value = domId;
+      renderizar();
+    }
+
+    function renderizar() {
+      renderizarFiltros();
+      const filtrados = obtenerDatosFiltrados();
+      renderizarEstadisticas(filtrados);
+      renderizarCatalogo(filtrados);
+      renderizarDetalle();
+    }
+
+    inicializarSelectDominios();
+    renderizar();
+  </script>
+</body>
+</html>
